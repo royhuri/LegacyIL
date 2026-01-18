@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LegacyIL CSGO Server</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0c0f13;
+            color: #e1e1e1;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(28, 58, 84, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(84, 28, 28, 0.1) 0%, transparent 20%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #ff9a00;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255, 154, 0, 0.7);
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        /* Terminal Box */
+        .terminal-box {
+            background-color: #151a21;
+            border: 1px solid #2a3a4d;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-width: 900px;
+            margin: 0 auto 40px;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background-color: #1a222c;
+            padding: 15px 20px;
+            border-bottom: 1px solid #2a3a4d;
+            display: flex;
+            align-items: center;
+        }
+
+        .terminal-title {
+            font-weight: 600;
+            color: #ff9a00;
+            font-size: 1.3rem;
+        }
+
+        .terminal-buttons {
+            display: flex;
+            margin-left: auto;
+            gap: 10px;
+        }
+
+        .terminal-btn {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .red { background-color: #ff5f56; }
+        .yellow { background-color: #ffbd2e; }
+        .green { background-color: #27ca3f; }
+
+        .terminal-content {
+            padding: 30px;
+        }
+
+        .server-ip {
+            background-color: #1a222c;
+            border: 1px solid #2a3a4d;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .server-ip h3 {
+            color: #ff9a00;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .ip-address {
+            font-family: monospace;
+            font-size: 1.8rem;
+            color: #4dabf7;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #2a3a4d;
+            border: none;
+            color: #e1e1e1;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+        }
+
+        .copy-btn:hover {
+            background-color: #3a4a5d;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: #ff9a00;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #2a3a4d;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+        }
+
+        .features-grid, .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .feature-item, .command-item {
+            background-color: #1a222c;
+            border: 1px solid #2a3a4d;
+            border-radius: 6px;
+            padding: 15px;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .feature-item:hover, .command-item:hover {
+            transform: translateY(-5px);
+            border-color: #ff9a00;
+        }
+
+        .feature-item h4, .command-item h4 {
+            color: #4dabf7;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .rules-list {
+            list-style-type: none;
+        }
+
+        .rules-list li {
+            padding: 10px 0;
+            border-bottom: 1px dashed #2a3a4d;
+            display: flex;
+            align-items: center;
+        }
+
+        .rules-list li:last-child {
+            border-bottom: none;
+        }
+
+        .rules-list i {
+            color: #27ca3f;
+            margin-right: 10px;
+        }
+
+        .discord-link {
+            display: inline-flex;
+            align-items: center;
+            background-color: #5865F2;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .discord-link:hover {
+            background-color: #4752c4;
+        }
+
+        .discord-link i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        /* Knife Skins Section */
+        .knife-skins {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .knife-title {
+            color: #ff9a00;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .knife-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .knife-card {
+            background-color: #151a21;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #2a3a4d;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .knife-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(255, 154, 0, 0.2);
+            border-color: #ff9a00;
+        }
+
+        .knife-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-color: #1a222c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #ff9a00;
+        }
+
+        .knife-name {
+            padding: 15px;
+            font-weight: 600;
+            color: #e1e1e1;
+            background-color: #1a222c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #a0a0a0;
+            border-top: 1px solid #2a3a4d;
+            margin-top: 40px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .ip-address {
+                font-size: 1.4rem;
+            }
+            
+            .features-grid, .commands-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .knife-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .terminal-content {
+                padding: 20px;
+            }
+        }
+
+        /* Animation for the terminal box */
+        @keyframes glow {
+            0% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+            50% { box-shadow: 0 10px 30px rgba(255, 154, 0, 0.3); }
+            100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+        }
+
+        .terminal-box {
+            animation: glow 5s infinite;
+        }
+
+        /* Command styling */
+        .command {
+            font-family: monospace;
+            background-color: #0c0f13;
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: #ff9a00;
+            border: 1px solid #2a3a4d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="logo">LegacyIL</h1>
+            <p class="tagline">Premium CSGO Gaming Experience</p>
+        </header>
+
+        <main>
+            <div class="terminal-box">
+                <div class="terminal-header">
+                    <div class="terminal-title">LEGACYIL CSGO SERVER TERMINAL</div>
+                    <div class="terminal-buttons">
+                        <div class="terminal-btn red"></div>
+                        <div class="terminal-btn yellow"></div>
+                        <div class="terminal-btn green"></div>
+                    </div>
+                </div>
+                
+                <div class="terminal-content">
+                    <div class="server-ip">
+                        <h3><i class="fas fa-server"></i> SERVER IP ADDRESS</h3>
+                        <div class="ip-address">51.16.10.149:27015</div>
+                        <button class="copy-btn" id="copy-ip-btn">
+                            <i class="fas fa-copy"></i> Copy IP
+                        </button>
+                    </div>
+                    
+                    <div class="section">
+                        <h3 class="section-title"><i class="fas fa-star"></i> Server Features</h3>
+                        <div class="features-grid">
+                            <div class="feature-item">
+                                <h4>Faceit Rank System</h4>
+                                <p>Competitive ranking system with levels 1-10</p>
+                            </div>
+                            <div class="feature-item">
+                                <h4>Custom Skins & Gloves</h4>
+                                <p>Exclusive weapon skins and glove models</p>
+                            </div>
+                            <div class="feature-item">
+                                <h4>Active Admins</h4>
+                                <p>24/7 active administration for fair play</p>
+                            </div>
+                            <div class="feature-item">
+                                <h4>24/7 Uptime</h4>
+                                <p>Reliable server with maximum availability</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3 class="section-title"><i class="fas fa-terminal"></i> Server Commands</h3>
+                        <div class="commands-grid">
+                            <div class="command-item">
+                                <h4><span class="command">!rank</span></h4>
+                                <p>Show your current Faceit level</p>
+                            </div>
+                            <div class="command-item">
+                                <h4><span class="command">!stats</span></h4>
+                                <p>Display your personal statistics</p>
+                            </div>
+                            <div class="command-item">
+                                <h4><span class="command">!levels</span></h4>
+                                <p>Show all available Faceit levels</p>
+                            </div>
+                            <div class="command-item">
+                                <h4><span class="command">!ws</span></h4>
+                                <p>Open weapon skins customization menu</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3 class="section-title"><i class="fas fa-gavel"></i> Server Rules</h3>
+                        <ul class="rules-list">
+                            <li><i class="fas fa-ban"></i> No cheating or hacking</li>
+                            <li><i class="fas fa-handshake"></i> Be respectful to all players</li>
+                            <li><i class="fas fa-gamepad"></i> No spaming</li>
+							<li><i class="fas fa-gamepad"></i> No asking admins for free ELO</li>
+							<li><i class="fas fa-gamepad"></i> No asking for admin</li>
+							<li><i class="fas fa-gamepad"></i> Have fun and enjoy the game!</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="section">
+                        <h3 class="section-title"><i class="fab fa-discord"></i> Community</h3>
+                        <p>Join our Discord community to stay updated, report issues, and connect with other players.</p>
+                        <a href="https://discord.gg/9pSSnfrfye" class="discord-link" target="_blank">
+                            <i class="fab fa-discord"></i> Legacy IL discord server
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="knife-skins">
+                <h2 class="knife-title">Available Knife Skins</h2>
+                <div class="knife-grid">
+                    <div class="knife-card">
+                        <div class="knife-img">
+                            <i class="fas fa-gem" style="color: #b8860b;"></i>
+                        </div>
+                        <div class="knife-name">Karambit | Gold</div>
+                    </div>
+                    <div class="knife-card">
+                        <div class="knife-img">
+                            <i class="fas fa-fire" style="color: #ff4500;"></i>
+                        </div>
+                        <div class="knife-name">Bayonet | Crimson</div>
+                    </div>
+                    <div class="knife-card">
+                        <div class="knife-img">
+                            <i class="fas fa-snowflake" style="color: #00bfff;"></i>
+                        </div>
+                        <div class="knife-name">M9 Bayonet | Ice</div>
+                    </div>
+                    <div class="knife-card">
+                        <div class="knife-img">
+                            <i class="fas fa-leaf" style="color: #32cd32;"></i>
+                        </div>
+                        <div class="knife-name">Butterfly | Emerald</div>
+                    </div>
+                    <div class="knife-card">
+                        <div class="knife-img">
+                            <i class="fas fa-moon" style="color: #9370db;"></i>
+                        </div>
+                        <div class="knife-name">Shadow Daggers</div>
+                    </div>
+                    <div class="knife-card">
+                        <div class="knife-img">
+                            <i class="fas fa-tint" style="color: #1e90ff;"></i>
+                        </div>
+                        <div class="knife-name">Huntsman | Sapphire</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>LegacyIL CSGO Server &copy; 2023 | All rights reserved</p>
+            <p>Server IP: 51.16.10.149:27015 | Connect now and join the action!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Copy IP address to clipboard
+        document.getElementById('copy-ip-btn').addEventListener('click', function() {
+            const ipAddress = '51.16.10.149:27015';
+            navigator.clipboard.writeText(ipAddress).then(() => {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                this.style.backgroundColor = '#27ca3f';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.backgroundColor = '#2a3a4d';
+                }, 2000);
+            });
+        });
+
+        // Add hover effect to knife cards
+        const knifeCards = document.querySelectorAll('.knife-card');
+        knifeCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const icon = this.querySelector('.knife-img i');
+                if (icon) {
+                    icon.style.transform = 'scale(1.2)';
+                    icon.style.transition = 'transform 0.3s';
+                }
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                const icon = this.querySelector('.knife-img i');
+                if (icon) {
+                    icon.style.transform = 'scale(1)';
+                }
+            });
+        });
+
+        // Terminal button interactions
+        const terminalButtons = document.querySelectorAll('.terminal-btn');
+        terminalButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.classList.contains('red')) {
+                    document.querySelector('.terminal-box').style.opacity = '0.7';
+                    setTimeout(() => {
+                        document.querySelector('.terminal-box').style.opacity = '1';
+                    }, 300);
+                } else if (this.classList.contains('yellow')) {
+                    document.querySelector('.terminal-box').style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        document.querySelector('.terminal-box').style.transform = 'scale(1)';
+                    }, 300);
+                } else if (this.classList.contains('green')) {
+                    const terminal = document.querySelector('.terminal-box');
+                    terminal.style.maxHeight = terminal.style.maxHeight ? '' : '1000px';
+                    terminal.style.transition = 'max-height 0.5s ease';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
